@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weatherapp</title>
+   <style>
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Georgia', serif; 
+        background-image: url('./3.jfif'); 
+        background-size: cover;
+        background-position: center;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #000000; 
+    }
+
+  
+    .weather-app-container {
+        width: 90%;
+        max-width: 450px;
+        background: rgba(255, 255, 255, 0.2); 
+        backdrop-filter: blur(10px); 
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    }
+
+   
+    .search-box {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        margin-bottom: 30px; 
+    }
+
+    #cityInput {
+        flex-grow: 1; 
+        border: 1px solid #ccc;
+        outline: none;
+        padding: 10px 15px;
+        border-radius: 25px;
+        font-size: 1rem;
+        background-color: rgba(255, 255, 255, 0.8);
+    }
+    
+    #cityInput:focus {
+        border-color: #333;
+    }
+
+    #searchBtn {
+        border: none;
+        outline: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        background-color: #333;
+        color: white;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background-color 0.3s ease;
+    }
+    
+    #searchBtn:hover {
+        background-color: #555;
+    }
+
+    
+    .weather-info {
+        display: none; 
+    }
+    
+    .weather-icon {
+        width: 150px;
+        margin-top: 10px;
+    }
+
+    .temperature {
+        font-size: 5rem; 
+        font-weight: 600;
+        color: #000000; 
+        margin-top: 10px;
+    }
+
+    .city-name {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #000000; 
+        margin-top: 10px;
+    }
+
+    .weather-details {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        margin-top: 30px;
+    }
+
+    .detail {
+        text-align: center;
+    }
+
+    .detail p {
+        font-size: 1.5rem; 
+        font-weight: 600;
+        color: #000000; 
+    }
+    
+    .detail span {
+        font-size: 0.9rem;
+        color: #ede6e6;
+    }
+
+    .error-message {
+        color: #d32f2f;
+        margin-top: 20px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        display: none;
+    }
+
+
+</style>
+</head>
+<body>
+    <div class="weather-app-container">
+   
+    <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Enter city name...">
+        <button id="searchBtn">Search</button>
+    </div>
+
+    
+    <div class="weather-info" id="weatherInfo">
+        <img src="https://openweathermap.org/img/wn/01d@2x.png" alt="Weather Icon" class="weather-icon" id="weatherIcon">
+        <h1 class="temperature" id="temperature">22°C</h1>
+        <h2 class="city-name" id="cityName">London</h2>
+        
+        <div class="weather-details">
+            <div class="detail">
+                <p id="humidity">80%</p>
+                <span>Humidity</span>
+            </div>
+            <div class="detail">
+                <p id="windSpeed">15 km/h</p>
+                <span>Wind Speed</span>
+            </div>
+        </div>
+    </div>
+    
+    
+    <p class="error-message" id="errorMessage">City not found. Please try again.</p>
+</div>
+
+<script>
+    
+    const apiKey = "0c4d95e7c6fb8122ebd59f390af6d80d"; 
+    const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+   
+    const cityInput = document.getElementById('cityInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const weatherInfo = document.getElementById('weatherInfo');
+    const errorMessage = document.getElementById('errorMessage');
+
+    const weatherIcon = document.getElementById('weatherIcon');
+    const temperature = document.getElementById('temperature');
+    const cityName = document.getElementById('cityName');
+    const humidity = document.getElementById('humidity');
+    const windSpeed = document.getElementById('windSpeed');
+
+    
+    async function checkWeather(city) {
+        try {
+            
+            const response = await fetch(apiUrl + city + `&appid=${apiKey}`);
+
+            if (response.status == 404) {
+                
+                weatherInfo.style.display = "none";
+                errorMessage.style.display = "block";
+                return; 
+            }
+            
+            
+            const data = await response.json();
+            console.log(data);
+
+            
+            errorMessage.style.display = "none";
+            weatherInfo.style.display = "block";
+
+            
+            cityName.textContent = data.name;
+            temperature.textContent = Math.round(data.main.temp) + "°C";
+            humidity.textContent = data.main.humidity + "%";
+            windSpeed.textContent = data.wind.speed + " km/h";
+
+            
+            const iconCode = data.weather[0].icon;
+            weatherIcon.src = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+            
+        } catch (error) {
+            console.error("An error occurred:", error);
+            
+            weatherInfo.style.display = "none";
+            errorMessage.textContent = "An error occurred. Please check your connection.";
+            errorMessage.style.display = "block";
+        }
+    }
+
+    
+    searchBtn.addEventListener('click', () => {
+        const city = cityInput.value;
+        if (city) { 
+            checkWeather(city);
+        }
+    });
+
+    
+    cityInput.addEventListener('keyup', (event) => {
+        if (event.key === 'Enter') {
+            searchBtn.click();
+        }
+    });
+
+</script>
+</body>
+</html>
+
